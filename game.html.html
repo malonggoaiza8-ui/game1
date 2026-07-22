@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter III: Software Quiz Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #ffe6f0; /* Soft Pink Background */
+            color: #4a1525;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(219, 112, 147, 0.3);
+            width: 100%;
+            max-width: 650px;
+            padding: 30px;
+            border: 3px solid #ffb6c1;
+        }
+
+        h1 {
+            color: #d81b60;
+            text-align: center;
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #ad1457;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: #ffd1dc;
+            border-radius: 10px;
+            height: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #d81b60;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #fff0f5;
+            border: 2px solid #ff8da1;
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            color: #4a1525;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .option-btn:hover {
+            background-color: #ffb6c1;
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background-color: #4caf50 !important;
+            border-color: #388e3c !important;
+            color: white !important;
+        }
+
+        .option-btn.incorrect {
+            background-color: #f44336 !important;
+            border-color: #d32f2f !important;
+            color: white !important;
+        }
+
+        .footer-controls {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .next-btn, .restart-btn {
+            background-color: #d81b60;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .next-btn:hover, .restart-btn:hover {
+            background-color: #ad1457;
+        }
+
+        .next-btn:disabled {
+            background-color: #ecc0ce;
+            cursor: not-allowed;
+        }
+
+        .score-display {
+            font-size: 1.5rem;
+            text-align: center;
+            font-weight: bold;
+            color: #d81b60;
+            margin-bottom: 20px;
+        }
+
+        .score-summary {
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .hide {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <h1>CHAPTER III: SOFTWARE</h1>
+    <div class="subtitle">Interactive Knowledge Game</div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" style="text-align: center;">
+        <p>Test your knowledge on System, Application, and Specialized Software based on Chapter III.</p>
+        <button class="next-btn" onclick="startGame()">Start Game</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="hide">
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="question-text" id="question-text">Question goes here</div>
+        <div class="options-grid" id="options-grid">
+            <!-- Options dynamically added here -->
+        </div>
+        <div class="footer-controls">
+            <span id="question-counter" style="font-weight: 600; color: #888;">Question 1/8</span>
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()" disabled>Next Question</button>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="hide">
+        <div class="score-display" id="final-score">Your Score: 0 / 0</div>
+        <div class="score-summary" id="score-comment">Great Job!</div>
+        <br>
+        <div style="text-align: center;">
+            <button class="restart-btn" onclick="startGame()">Play Again</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "Which type of software manages computer hardware and provides a platform for running application software?",
+            options: ["Application Software", "System Software", "Specialized Software", "Enterprise Software"],
+            correct: 1
+        },
+        {
+            question: "What primary system software boots a computer and manages resources like memory, CPU, and storage?",
+            options: ["Device Driver", "Language Processor", "Operating System (OS)", "Firmware"],
+            correct: 2
+        },
+        {
+            question: "Microsoft Word, Excel, and Adobe Photoshop are examples of which type of software?",
+            options: ["Desktop Applications", "Firmware", "Embedded Systems", "System Software"],
+            correct: 0
+        },
+        {
+            question: "What software converts high-level programming languages (like Java, C++, Python) into machine-readable code?",
+            options: ["Language Processors", "DBMS", "Device Drivers", "SaaS"],
+            correct: 0
+        },
+        {
+            question: "Which specialized software is used for storing, managing, and retrieving data (e.g., MySQL, Oracle)?",
+            options: ["Enterprise Software", "Database Management Systems (DBMS)", "Embedded Systems", "Simulation Software"],
+            correct: 1
+        },
+        {
+            question: "Embedded software that controls hardware functions in devices like routers or cameras is known as:",
+            options: ["Cloud-Based Software", "Firmware", "Web Applications", "AI Software"],
+            correct: 1
+        },
+        {
+            question: "Software designed for large organizations to support operations like accounting, CRM, or ERP is called:",
+            options: ["Enterprise Software", "Mobile Applications", "Programming Software", "Device Drivers"],
+            correct: 0
+        },
+        {
+            question: "Software created to build virtual models for training or experimentation in engineering, aviation, and healthcare is called:",
+            options: ["Artificial Intelligence Software", "Simulation Software", "Language Processors", "Web Applications"],
+            correct: 1
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOption = false;
+
+    function startGame() {
+        score = 0;
+        currentQuestionIndex = 0;
+        document.getElementById('start-screen').classList.add('hide');
+        document.getElementById('result-screen').classList.add('hide');
+        document.getElementById('quiz-screen').classList.remove('hide');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        selectedOption = false;
+        document.getElementById('next-btn').disabled = true;
+
+        const q = questions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = q.question;
+        document.getElementById('question-counter').innerText = `Question ${currentQuestionIndex + 1}/${questions.length}`;
+        
+        // Progress bar update
+        const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+        document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+        const optionsGrid = document.getElementById('options-grid');
+        optionsGrid.innerHTML = '';
+
+        q.options.forEach((optionText, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = optionText;
+            btn.onclick = () => selectAnswer(btn, index);
+            optionsGrid.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(selectedBtn, index) {
+        if (selectedOption) return; // Prevent multiple clicks
+        selectedOption = true;
+
+        const q = questions[currentQuestionIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+
+        if (index === q.correct) {
+            selectedBtn.classList.add('correct');
+            score++;
+        } else {
+            selectedBtn.classList.add('incorrect');
+            buttons[q.correct].classList.add('correct'); // Show correct answer
+        }
+
+        // Disable all buttons after selection
+        buttons.forEach(btn => btn.style.pointerEvents = 'none');
+        document.getElementById('next-btn').disabled = false;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            showQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.add('hide');
+        document.getElementById('result-screen').classList.remove('hide');
+        
+        const scorePercent = (score / questions.length) * 100;
+        document.getElementById('final-score').innerText = `Your Score: ${score} / ${questions.length} (${scorePercent}%)`;
+
+        let comment = "";
+        if (scorePercent === 100) {
+            comment = "🎉 Perfect Score! You have mastered Chapter III: Software!";
+        } else if (scorePercent >= 70) {
+            comment = "👏 Great job! You have a solid understanding of the concepts.";
+        } else {
+            comment = "📚 Good try! Review the Chapter III material and try again to improve your score.";
+        }
+        document.getElementById('score-comment').innerText = comment;
+    }
+</script>
+
+</body>
+</html>
