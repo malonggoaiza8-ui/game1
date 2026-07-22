@@ -257,7 +257,7 @@
         document.getElementById('question-text').innerText = q.question;
         document.getElementById('question-counter').innerText = `Question ${currentQuestionIndex + 1}/${questions.length}`;
         
-        // Updated Progress Bar Calculation
+        // Progress Bar Calculation
         const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
         document.getElementById('progress-bar').style.width = `${progressPercent}%`;
 
